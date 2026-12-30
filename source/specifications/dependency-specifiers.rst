@@ -50,6 +50,8 @@ version limits, or giving the URL to a specific artifact to install. Finally
 the dependency can be made conditional using environment markers. Each
 marker comparison must have an environment variable on one side and a string
 literal on the other. Comparing two variables or two literals is not permitted.
+Locking and installation tools MAY accept such comparisons for compatibility
+with existing metadata.
 
 Grammar
 -------
@@ -95,8 +97,8 @@ environments::
                      'implementation_name' | 'implementation_version' |
                      'extra' | 'extras' | 'dependency_groups' # ONLY when defined by a containing layer
                      )
-    marker_expr   = wsp* env_var marker_op python_str
-                  | wsp* python_str marker_op env_var
+    marker_expr   = wsp* env_var marker_op wsp* python_str
+                  | wsp* python_str marker_op wsp* env_var
                   | wsp* '(' marker wsp* ')'
     marker_and    = marker_expr wsp* 'and' marker_expr
                   | marker_expr
@@ -228,12 +230,11 @@ Environment marker fields are each defined as one of the following types:
 Marker comparisons
 ''''''''''''''''''
 
-All marker comparison expressions are expected to compare a named marker field
-against a given user supplied constant. The type of the comparison is determined
+All marker comparison expressions must compare a named marker field against a
+given user supplied constant. The type of the comparison is determined
 by the comparison operator used and the type of the named field as given
-in :ref:`the table below <environment-marker-fields>`. Tools MAY emit an
-error if no marker field is referenced in a comparison (that is, both operands
-are given as constants).
+in :ref:`the table below <environment-marker-fields>`. Comparisons between two
+marker fields or two constants are not permitted.
 
 The follow comparison operations are defined in the marker expression grammar:
 
