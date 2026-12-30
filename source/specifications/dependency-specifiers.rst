@@ -93,7 +93,7 @@ environments::
                      'implementation_name' | 'implementation_version' |
                      'extras' | 'dependency_groups' # ONLY when defined by a containing layer
                      )
-    extra_expr    = 'extra' wsp* '==' wsp* python_str
+    extra_expr    = wsp* 'extra' wsp* '==' wsp* python_str
     marker_var    = wsp* (env_var | python_str)
     marker_expr   = extra_expr
                   | marker_var marker_op marker_var
@@ -465,10 +465,10 @@ be rejected or evaluated to false. For dependency marker evaluations, the set
 of extra names used for these comparisons is the full set of requested extras
 for *that particular package*, whether requested directly in a top level
 dependency declaration, or indirectly in a transitive dependency declaration.
-Other comparison operations on ``extra`` are not defined and publishing tools
-SHOULD emit an error, index servers MAY disallow uploads containing such
-environment markers, while locking and installation tools SHOULD evaluate them
-as False.
+Other comparison operations on ``extra`` are not defined and SHOULD NOT be
+used. Publishing tools SHOULD emit an error, index servers MAY disallow uploads
+containing such environment markers, and locking and installation tools SHOULD
+reject them as invalid.
 
 Unlike the newer ``extras`` field, environment markers using this field SHOULD
 be accepted by both publishing tools and index servers. Marker evaluation
@@ -526,7 +526,7 @@ The complete parsley grammar::
                      'implementation_name' | 'implementation_version' |
                      'extras' | 'dependency_groups' # ONLY when defined by a containing layer
                      ):varname -> lookup(varname)
-    extra_expr    = wsp* 'extra' wsp* '==' wsp* python_str:s -> ('==', 'extra', s)
+    extra_expr    = wsp* 'extra' wsp* '==' wsp* python_str:s -> ('==', ('extra',), s)
     marker_var    = wsp* (env_var | python_str)
     marker_expr   = extra_expr
                   | marker_var:l marker_op:o marker_var:r -> (o, l, r)
@@ -636,6 +636,8 @@ A test program - if the grammar is in a string ``grammar``:
         "name [fred,bar] @ http://foo.com ; python_version=='2.7'",
         "name[quux, strange];python_version<'2.7' and platform_version=='2'",
         "name; extra=='toml'",
+        "name; os_name=='a' and extra=='toml'",
+        "name; (os_name=='a' or extra=='toml')",
         "name; os_name=='a' or os_name=='b'",
         # Should parse as (a and b) or c
         "name; os_name=='a' and os_name=='b' or os_name=='c'",
@@ -645,6 +647,10 @@ A test program - if the grammar is in a string ``grammar``:
         "name; os_name=='a' or os_name=='b' and os_name=='c'",
         # Overriding precedence -> (a or b) and c
         "name; (os_name=='a' or os_name=='b') and os_name=='c'",
+        ]
+    invalid_tests = [
+        "name; extra!='toml'",
+        "name; extra>='toml'",
         ]
 
     def format_full_version(info):
