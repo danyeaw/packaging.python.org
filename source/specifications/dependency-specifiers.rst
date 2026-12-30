@@ -94,9 +94,10 @@ environments::
                      'extras' | 'dependency_groups' # ONLY when defined by a containing layer
                      )
     extra_expr    = 'extra' wsp* '==' wsp* python_str
+    marker_var    = wsp* (env_var | python_str)
     marker_expr   = extra_expr
-                  | env_var wsp* marker_op wsp* python_str
-                  | '(' marker ')'
+                  | marker_var marker_op marker_var
+                  | wsp* '(' marker wsp* ')'
     marker_and    = marker_expr wsp* 'and' marker_expr
                   | marker_expr
     marker_or     = marker_and wsp* 'or' marker_and
