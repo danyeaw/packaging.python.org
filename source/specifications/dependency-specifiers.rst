@@ -94,6 +94,7 @@ environments::
                      'extras' | 'dependency_groups' # ONLY when defined by a containing layer
                      )
     extra_expr    = wsp* 'extra' wsp* '==' wsp* python_str
+                  | wsp* python_str wsp* '==' wsp* 'extra'
     marker_var    = wsp* (env_var | python_str)
     marker_expr   = extra_expr
                   | marker_var marker_op marker_var
@@ -459,16 +460,18 @@ DO NOT need to define these fields.
 
 The ``extra`` field is also special, as it expects set-like behaviour, but
 predates the addition of ``Set of strings`` as a defined marker field type.
-It only supports one operation, ``extra == "name"``, which is similar to
-``"name" in extras``. ``extra != "name"`` SHOULD NOT be used anymore and MAY
-be rejected or evaluated to false. For dependency marker evaluations, the set
-of extra names used for these comparisons is the full set of requested extras
-for *that particular package*, whether requested directly in a top level
-dependency declaration, or indirectly in a transitive dependency declaration.
-Other comparison operations on ``extra`` are not defined and SHOULD NOT be
-used. Publishing tools SHOULD emit an error, index servers MAY disallow uploads
-containing such environment markers, and locking and installation tools SHOULD
-reject them as invalid.
+It only supports one operation, ``extra == "name"`` (or the equivalent
+``"name" == extra``), which is similar to ``"name" in extras``. The grammar
+does not accept ``extra != "name"``; it SHOULD NOT be used anymore and MAY
+be rejected or, for backwards compatibility, accepted and evaluated to
+false. For dependency marker evaluations, the set of extra names used for
+these comparisons is the full set of requested extras for *that particular
+package*, whether requested directly in a top level dependency declaration,
+or indirectly in a transitive dependency declaration. Other comparison
+operations on ``extra`` are not defined and the grammar does not accept
+them. Publishing tools SHOULD emit an error, index servers MAY disallow
+uploads containing such environment markers, while locking and installation
+tools SHOULD evaluate them as False.
 
 Unlike the newer ``extras`` field, environment markers using this field SHOULD
 be accepted by both publishing tools and index servers. Marker evaluation
@@ -527,6 +530,7 @@ The complete parsley grammar::
                      'extras' | 'dependency_groups' # ONLY when defined by a containing layer
                      ):varname -> lookup(varname)
     extra_expr    = wsp* 'extra' wsp* '==' wsp* python_str:s -> ('==', ('extra',), s)
+                  | wsp* python_str:s wsp* '==' wsp* 'extra' -> ('==', ('extra',), s)
     marker_var    = wsp* (env_var | python_str)
     marker_expr   = extra_expr
                   | marker_var:l marker_op:o marker_var:r -> (o, l, r)
@@ -636,6 +640,7 @@ A test program - if the grammar is in a string ``grammar``:
         "name [fred,bar] @ http://foo.com ; python_version=='2.7'",
         "name[quux, strange];python_version<'2.7' and platform_version=='2'",
         "name; extra=='toml'",
+        "name; 'toml' == extra",
         "name; os_name=='a' and extra=='toml'",
         "name; (os_name=='a' or extra=='toml')",
         "name; os_name=='a' or os_name=='b'",
@@ -717,7 +722,8 @@ History
   inadvertently retained from :pep:`508`
 - July 2026: Explain that ``extra != "name"`` is not (properly) supported
   (https://discuss.python.org/t/ban-negative-extras-for-extras-marker/108022/24)
-- December 2026: Clarify extra field special cases in the grammar.
+- December 2026: Restrict the ``extra`` field in the grammar to ``==``
+  comparisons with strings.
 
 
 References
