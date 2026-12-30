@@ -648,10 +648,6 @@ A test program - if the grammar is in a string ``grammar``:
         # Overriding precedence -> (a or b) and c
         "name; (os_name=='a' or os_name=='b') and os_name=='c'",
         ]
-    invalid_tests = [
-        "name; extra!='toml'",
-        "name; extra>='toml'",
-        ]
 
     def format_full_version(info):
         version = '{0.major}.{0.minor}.{0.micro}'.format(info)
