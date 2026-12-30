@@ -47,11 +47,7 @@ A dependency specification always specifies a distribution name. It may
 include extras, which expand the dependencies of the named distribution to
 enable optional features. The version installed can be controlled using
 version limits, or giving the URL to a specific artifact to install. Finally
-the dependency can be made conditional using environment markers. Each
-marker comparison must have an environment variable on one side and a string
-literal on the other. Comparing two variables or two literals is not permitted.
-Locking and installation tools MAY accept such comparisons for compatibility
-with existing metadata.
+the dependency can be made conditional using environment markers.
 
 Grammar
 -------
@@ -233,8 +229,9 @@ Marker comparisons
 All marker comparison expressions must compare a named marker field against a
 given user supplied constant. The type of the comparison is determined
 by the comparison operator used and the type of the named field as given
-in :ref:`the table below <environment-marker-fields>`. Comparisons between two
-marker fields or two constants are not permitted.
+in :ref:`the table below <environment-marker-fields>`. Comparing two fields or
+two constants is not permitted. Locking and installation tools MAY accept such
+comparisons for compatibility with existing metadata.
 
 The follow comparison operations are defined in the marker expression grammar:
 
