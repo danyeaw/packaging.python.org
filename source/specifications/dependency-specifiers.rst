@@ -93,8 +93,7 @@ environments::
                      'implementation_name' | 'implementation_version' |
                      'extras' | 'dependency_groups' # ONLY when defined by a containing layer
                      )
-    extra_op      = '==' | '!='
-    extra_expr    = 'extra' wsp* extra_op wsp* python_str
+    extra_expr    = 'extra' wsp* '==' wsp* python_str
     marker_expr   = extra_expr
                   | env_var wsp* marker_op wsp* python_str
                   | '(' marker ')'
@@ -526,8 +525,7 @@ The complete parsley grammar::
                      'implementation_name' | 'implementation_version' |
                      'extras' | 'dependency_groups' # ONLY when defined by a containing layer
                      ):varname -> lookup(varname)
-    extra_op      = '==' | '!='
-    extra_expr    = wsp* 'extra' wsp* extra_op:o wsp* python_str:s -> (o, 'extra', s)
+    extra_expr    = wsp* 'extra' wsp* '==' wsp* python_str:s -> ('==', 'extra', s)
     marker_var    = wsp* (env_var | python_str)
     marker_expr   = extra_expr
                   | marker_var:l marker_op:o marker_var:r -> (o, l, r)
